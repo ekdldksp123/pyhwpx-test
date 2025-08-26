@@ -1,0 +1,9 @@
+{
+    "scripts": [
+        {
+            "id": 1,
+            "task": "write",
+            "script": "# -*- coding: utf-8 -*-\nfrom pathlib import Path\nfrom pyhwpx import Hwp\n\ndef ensure_new_document(hwp):\n    \"\"\"\n    Hwp.new()이 없는 버전 대응:\n    1) XHwpDocuments.Add() 시도\n    2) 실패하면 HAction \"FileNew\" 시도\n    \"\"\"\n    # 1) 가장 간단: COM 경로\n    try:\n        # 새 문서 추가\n        hwp.XHwpDocuments.Add()\n        return\n    except Exception:\n        pass\n\n    # 2) HAction 경로\n    try:\n        hfs = hwp.HParameterSet.HFileOpenSave  # 파일 열기/저장 파라미터셋\n        hwp.HAction.GetDefault(\"FileNew\", hfs.HSet)\n        hwp.HAction.Execute(\"FileNew\", hfs.HSet)\n        return\n    except Exception as e:\n        raise RuntimeError(f\"새 문서 생성 실패: {e}\")\n\ndef main():\n    # auto_register_security 같은 옵션 없이 생성\n    hwp = Hwp(visible=True)\n\n    try:\n        # 새 문서 보장\n        ensure_new_document(hwp)\n\n        # 1) 편의 API로 텍스트 삽입\n        hwp.insert_text(\"Hello world!\\n\")\n\n        # 2) HAction 파라미터 방식으로 텍스트 삽입\n        pset = hwp.HParameterSet.HInsertText\n        hwp.HAction.GetDefault(\"InsertText\", pset.HSet)  # 기본값 로드(안전)\n        pset.Text = \"Hello world!\\n\"\n        hwp.HAction.Execute(\"InsertText\", pset.HSet)\n\n        # 저장\n        out_path = Path.cwd() / \"helloworld.hwp\"\n        hwp.save_as(str(out_path))\n        print(f\"Saved: {out_path.resolve()}\")\n\n    finally:\n        # 한/글 종료\n        hwp.quit()\n\nif __name__ == \"__main__\":\n    main()"
+        }
+    ]
+}

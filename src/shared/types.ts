@@ -16,3 +16,40 @@ export interface WindowCreationByIPC {
   window(): BrowserWindowOrNull
   callback(window: BrowserWindow, event: IpcMainInvokeEvent): void
 }
+
+/**
+ * 스크립트 데이터의 타입 정의
+ */
+export interface Script {
+  id: number;
+  task: string;
+  script: string;
+}
+
+/**
+ * IPC 응답의 타입 정의
+ */
+export interface IPCResponse<T> {
+  success: boolean;
+  data?: T;
+  error?: string;
+}
+
+/**
+ * ScriptAPI 인터페이스 정의
+ * Electron IPC를 통해 메인 프로세스와 통신하는 API
+ */
+export interface ScriptAPI {
+  getAllScripts: () => Promise<IPCResponse<Script[]>>;
+  getScriptById: (id: number) => Promise<IPCResponse<Script>>;
+  getScriptsByTask: (task: string) => Promise<IPCResponse<Script[]>>;
+}
+
+/**
+ * 전역 Window 인터페이스 확장
+ */
+declare global {
+  interface Window {
+    ScriptAPI: ScriptAPI;
+  }
+}
