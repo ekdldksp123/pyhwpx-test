@@ -1,10 +1,11 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { ScriptAPI } from '../shared/types'
+import type { ScriptAPI, ScriptExecutor } from '../shared/types'
 
 declare global {
   interface Window {
     App: typeof API
     ScriptAPI: ScriptAPI
+    ScriptExecutor: ScriptExecutor
   }
 }
 
@@ -39,5 +40,19 @@ const ScriptAPI: ScriptAPI = {
   getScriptsByTask: (task: string) => ipcRenderer.invoke('get-scripts-by-task', task),
 }
 
+/**
+ * 스크립트 실행 API를 제공하는 객체
+ * IPC를 통해 메인 프로세스에서 Python 스크립트를 실행합니다.
+ */
+const ScriptExecutor: ScriptExecutor = {
+  /**
+   * Python 스크립트를 실행하는 함수
+   * @param scriptContent - 실행할 Python 스크립트 내용
+   * @returns Promise<{success: boolean, output: string, error?: string}>
+   */
+  executePythonScript: (scriptContent: string) => ipcRenderer.invoke('execute-python-script', scriptContent),
+}
+
 contextBridge.exposeInMainWorld('App', API)
 contextBridge.exposeInMainWorld('ScriptAPI', ScriptAPI)
+contextBridge.exposeInMainWorld('ScriptExecutor', ScriptExecutor)

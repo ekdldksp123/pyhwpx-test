@@ -46,10 +46,23 @@ export interface ScriptAPI {
 }
 
 /**
+ * ScriptExecutor 인터페이스 정의
+ * Python 스크립트 실행을 위한 API
+ */
+export interface ScriptExecutor {
+  executePythonScript: (scriptContent: string) => Promise<{
+    success: boolean;
+    output: string;
+    error?: string;
+  }>;
+}
+
+/**
  * 전역 Window 인터페이스 확장
  */
 declare global {
   interface Window {
     ScriptAPI: ScriptAPI;
+    ScriptExecutor: ScriptExecutor;
   }
 }

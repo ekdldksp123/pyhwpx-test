@@ -17,7 +17,7 @@ export function MainScreen() {
     App.sayHelloFromBridge()
   }, [])
 
-  const userName = App.username || '빈채'
+  const userName = App.username || '엘리먼츠'
 
   return (
     <main className="flex flex-col items-center justify-center min-h-screen bg-black py-8">
