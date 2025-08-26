@@ -49,4 +49,10 @@ export default {
     icon: `${resources}/build/icons/icon.ico`,
     target: ['zip', 'portable'],
   },
+
+  extraResources: [{
+    from: 'venv/',
+    to: 'python-env',
+    filter: ['**/*'],
+  }],
 } satisfies Configuration
